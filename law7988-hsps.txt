@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개인회생ㆍ파산 자가진단</title>
+  <base target="_top">
+  <style>
+    body { font-family: 'Malgun Gothic', sans-serif; padding: 20px; max-width: 700px; margin: auto; background-color: #f9f9f9; line-height: 1.6; }
+    .container { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    h2 { text-align: center; color: #333; margin-bottom: 30px; }
+    .section-title { font-size: 18px; font-weight: bold; color: #004080; border-bottom: 2px solid #004080; padding-bottom: 8px; margin-top: 35px; margin-bottom: 20px; }
+    .question { margin-bottom: 25px; }
+    .question-text { font-weight: bold; font-size: 15px; margin-bottom: 10px; color: #222; }
+    .sub-text { font-size: 13px; color: #666; font-weight: normal; margin-left: 5px; }
+    .kr-currency { color: #0066cc; font-size: 0.95em; font-weight: bold; margin-left: 8px; }
+    
+    input[type="text"], input[type="number"] { width: 100%; padding: 10px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; font-size: 14px; box-sizing: border-box; }
+    .inline-input { width: 150px !important; display: inline-block; margin-left: 5px; margin-right: 5px; }
+    
+    label.radio-label, label.check-label { display: block; font-size: 14px; margin-bottom: 8px; cursor: pointer; color: #444; }
+    label.radio-label input, label.check-label input { margin-right: 8px; }
+    
+    button.diagnose-btn { padding: 15px; background-color: #004080; color: white; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-size: 18px; font-weight: bold; margin-top: 20px; transition: 0.3s; }
+    button.diagnose-btn:hover { background-color: #00264d; }
+    
+    #result { margin-top: 30px; padding: 20px; background-color: #f0f7ff; border-left: 5px solid #004080; display: none; border-radius: 5px; }
+    
+    /* 주의사항 박스 스타일 */
+    .warning-box { background-color: #fff9c4; border-left: 5px solid #ffeb3b; padding: 15px; margin-top: 20px; border-radius: 5px; }
+    .warning-title { color: #d32f2f; font-weight: bold; margin-bottom: 10px; }
+    .warning-item { font-size: 14px; color: #333; margin-bottom: 5px; }
+    .warning-footer { font-size: 12px; color: #666; margin-top: 15px; border-top: 1px solid #ddd; padding-top: 10px; }
+
+    /* 하단 바로가기 버튼 스타일 */
+    .contact-buttons { display: flex; gap: 10px; margin-top: 30px; }
+    .contact-buttons a { flex: 1; text-align: center; text-decoration: none; padding: 12px; border-radius: 5px; font-weight: bold; color: white; transition: 0.3s; font-size: 14px; }
+    .btn-phone { background-color: #555; }
+    .btn-phone:hover { background-color: #333; }
+    .btn-youtube { background-color: #FF0000; }
+    .btn-youtube:hover { background-color: #cc0000; }
+    .btn-naver { background-color: #03C75A; }
+    .btn-naver:hover { background-color: #02a048; }
+    
+    @media (max-width: 480px) {
+      .contact-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>⚖️개인회생ㆍ파산⚖️<br>1분 자가진단</h2>
+    
+    <!-- 1. 기본 정보 -->
+    <div class="section-title">1. 기본 정보</div>
+    <div class="question">
+      <div class="question-text">성명</div>
+      <input type="text" id="name" placeholder="홍길동">
+    </div>
+    <div class="question">
+      <div class="question-text">연락처 <span class="sub-text">(마지막 4자리)</span></div>
+      <input type="text" id="phone" placeholder="1234" maxlength="4">
+    </div>
+
+    <!-- 2. 재산과 빚 상태 -->
+    <div class="section-title">2. 나의 재산과 빚 상태 확인하기</div>
+    <div class="question">
+      <div class="question-text">현재 감당하기 어려운 총 빚(원금 기준)은 대략 얼마입니까? <span class="sub-text">(단위: 만원)</span></div>
+      <div style="margin-bottom: 10px;">
+        담보 대출 <span class="sub-text">(주택담보, 자동차 할부 등):</span> 
+        <input type="number" id="secured" class="inline-input" value="0" min="0" oninput="updateCurrency(this, 'secured_kr')"> 만원
+        <span id="secured_kr" class="kr-currency">(0원)</span>
+      </div>
+      <div>
+        신용 대출 <span class="sub-text">(신용카드, 대부업, 지인에게 빌린 돈 등):</span> 
+        <input type="number" id="unsecured" class="inline-input" value="0" min="0" oninput="updateCurrency(this, 'unsecured_kr')"> 만원
+        <span id="unsecured_kr" class="kr-currency">(0원)</span>
+      </div>
+    </div>
+    <div class="question">
+      <div class="question-text">본인 및 배우자 명의로 된 재산의 가치는 모두 합쳐 대략 얼마입니까?</div>
+      <div class="sub-text" style="margin-bottom: 5px;">(부동산, 전월세 보증금, 자동차, 예·적금, 해지환급금 등)</div>
+      총 재산 예상액: 
+      <input type="number" id="assets" class="inline-input" value="0" min="0" oninput="updateCurrency(this, 'assets_kr')"> 만원
+      <span id="assets_kr" class="kr-currency">(0원)</span>
+    </div>
+
+    <!-- 3. 소득 및 부양가족 -->
+    <div class="section-title">3. 소득 및 부양가족 확인하기</div>
+    <div class="question">
+      <div class="question-text">매월 정기적으로 통장에 입금되는 소득이 있습니까? <span class="sub-text">(급여, 아르바이트, 사업소득, 연금 등)</span></div>
+      <label class="radio-label">
+        <input type="radio" name="has_income" value="네" checked> 
+        네 (월평균 세후 소득: 대략 <input type="number" id="income" class="inline-input" value="0" min="0" oninput="updateCurrency(this, 'income_kr')"> 만원) <span id="income_kr" class="kr-currency">(0원)</span>
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="has_income" value="아니오"> 아니오
+      </label>
+    </div>
+    <div class="question">
+      <div class="question-text">본인이 수입으로 부양해야 하는 가족은 몇 명입니까? <span class="sub-text">(미성년 자녀 등)</span></div>
+      <input type="number" id="dependents" class="inline-input" value="0" min="0"> 명
+    </div>
+
+    <!-- 4. 채무 발생 원인 및 특이사항 -->
+    <div class="section-title">4. 채무 발생 원인 및 특이사항</div>
+    <div class="question">
+      <div class="question-text">(현재 소득이 없는 경우) 소득 활동을 할 수 없는 가장 큰 이유는 무엇입니까?</div>
+      <label class="radio-label"><input type="radio" name="no_income_reason" value="고령"> 고령 (만 65세 이상)</label>
+      <label class="radio-label"><input type="radio" name="no_income_reason" value="건강"> 건강 상의 문제 (중증 질환, 심한 장애 등)</label>
+      <label class="radio-label"><input type="radio" name="no_income_reason" value="양육"> 미취학 아동 전담 양육</label>
+      <label class="radio-label"><input type="radio" name="no_income_reason" value="구직 중 (단순 무직 상태)"> 구직 중 (단순 무직 상태)</label>
+      <label class="radio-label"><input type="radio" name="no_income_reason" value="해당 사항 없음" checked> 해당 사항 없음 (현재 소득 있음)</label>
+    </div>
+    <div class="question">
+      <div class="question-text">빚이 감당할 수 없게 늘어난 가장 큰 원인은 무엇입니까? <span class="sub-text">(해당하는 것 모두 체크)</span></div>
+      <label class="check-label"><input type="checkbox" name="debt_reasons" value="생활비"> 생활비 및 의료비 부족</label>
+      <label class="check-label"><input type="checkbox" name="debt_reasons" value="사업실패"> 사업 실패 또는 경영 악화</label>
+      <label class="check-label"><input type="checkbox" name="debt_reasons" value="보증"> 타인의 빚 보증</label>
+      <label class="check-label"><input type="checkbox" name="debt_reasons" value="사기"> 사기 피해</label>
+      <label class="check-label"><input type="checkbox" name="debt_reasons" value="주식, 가상화폐 투자, 도박 등"> 주식, 가상화폐 투자, 도박 등</label>
+    </div>
+    <div class="question">
+      <div class="question-text">최근 1년 이내에 1천만 원 이상의 재산(부동산, 자동차 등)을 팔거나 명의를 넘긴 적이 있습니까?</div>
+      <label class="radio-label">
+        <input type="radio" name="disposal" value="네"> 네 
+        (처분한 돈의 주된 사용처: <input type="text" id="disposal_reason" class="inline-input" style="width:200px !important;">)
+      </label>
+      <label class="radio-label"><input type="radio" name="disposal" value="아니오" checked> 아니오</label>
+    </div>
+
+    <!-- 5. 소송 진행 및 과거 이력 -->
+    <div class="section-title">5. 소송 진행 및 과거 이력</div>
+    <div class="question">
+      <div class="question-text">현재 돈을 빌려준 곳으로부터 압류, 지급명령, 소송 등을 당한 상태입니까?</div>
+      <label class="radio-label"><input type="radio" name="lawsuit" value="네"> 네</label>
+      <label class="radio-label"><input type="radio" name="lawsuit" value="아니오" checked> 아니오</label>
+    </div>
+    <div class="question">
+      <div class="question-text">과거에 법원으로부터 개인회생이나 개인파산 면책 결정을 받은 적이 있습니까?</div>
+      <label class="radio-label">
+        <input type="radio" name="past_history" value="네"> 
+        네 (<select id="past_type" style="padding: 5px; font-size:14px;"><option value="회생">개인회생</option><option value="파산">개인파산</option></select> 면책) 
+        - 면책받은 연도: <input type="number" id="past_year" class="inline-input" style="width:80px !important;"> 년
+      </label>
+      <label class="radio-label"><input type="radio" name="past_history" value="아니오" checked> 아니오</label>
+    </div>
+
+    <!-- 결과 확인 및 출력 영역 -->
+    <button class="diagnose-btn" onclick="diagnose()">결과 확인하기</button>
+    <div id="result"></div>
+    
+    <!-- 하단 바로가기 버튼 영역 -->
+    <div class="contact-buttons">
+      <a href="tel:043-293-7988" class="btn-phone">📞 전화 상담</a>
+      <a href="https://www.youtube.com/@law7988" class="btn-youtube" target="_blank">📺 유튜브 채널</a>
+      <a href="https://map.naver.com/p/entry/place/1788805500" class="btn-naver" target="_blank">📍 네이버 플레이스</a>
+    </div>
+
+  </div>
+
+  <script>
+    // TODO: API 연동 지점 - 원본 GAS에는 서버 호출(google.script.run)이 없어 현재 모든 로직이 클라이언트에서 동작함.
+    // 진단 결과를 저장/전송하려면 diagnose() 끝부분에서 saveDiagnosis(payload)를 호출하도록 연결할 것.
+    function saveDiagnosis(payload) {
+      // 로컬 테스트용 localStorage 저장 (실제 백엔드 연동 시 fetch(API_URL, ...) 로 교체)
+      try {
+        const list = JSON.parse(localStorage.getItem('diagnosis_log') || '[]');
+        list.push(Object.assign({ savedAt: new Date().toISOString() }, payload));
+        localStorage.setItem('diagnosis_log', JSON.stringify(list));
+      } catch (e) { /* 저장 실패는 무시 */ }
+    }
+
+    function updateCurrency(inputElement, spanId) {
+      const spanElement = document.getElementById(spanId);
+      let val = inputElement.value;
+      
+      if (!val || isNaN(val) || Number(val) === 0) {
+        spanElement.innerText = "(0원)";
+        return;
+      }
+      
+      let num = Number(val) * 10000;
+      let uk = Math.floor(num / 100000000);
+      let man = Math.floor((num % 100000000) / 10000);
+      let won = num % 10000;
+      
+      let res = [];
+      if (uk > 0) res.push(uk + "억");
+      if (man > 0) {
+        let chon = Math.floor(man / 1000);
+        let rest = man % 1000;
+        if (chon > 0 && rest > 0) res.push(chon + "천 " + rest + "만");
+        else if (chon > 0 && rest === 0) res.push(chon + "천만");
+        else res.push(rest + "만");
+      }
+      if (won > 0 || (uk === 0 && man === 0)) res.push(won.toLocaleString());
+      
+      spanElement.innerText = "(" + res.join(" ") + "원)";
+    }
+
+    function diagnose() {
+      const name = document.getElementById('name').value || '의뢰인';
+      const phone = document.getElementById('phone').value || '미입력';
+      
+      const assets = Number(document.getElementById('assets').value) * 10000;
+      
+      const hasIncomeNode = document.querySelector('input[name="has_income"]:checked');
+      const hasIncome = hasIncomeNode ? hasIncomeNode.value : "아니오";
+      const income = (hasIncome === "네") ? Number(document.getElementById('income').value) * 10000 : 0;
+      
+      const dep = Number(document.getElementById('dependents').value);
+      
+      // 채무 발생 원인 중 도박/주식 포함 여부
+      const checkedReasons = Array.from(document.querySelectorAll('input[name="debt_reasons"]:checked')).map(cb => cb.value);
+      const hasGambling = checkedReasons.includes("주식, 가상화폐 투자, 도박 등");
+      
+      // 본인 포함 가구수 계산 (본인 1명 + 부양가족 수)
+      const familySize = 1 + dep;
+      
+      // 법원 인정 최저생계비 기준
+      const costs = {
+        1: 1528543, 
+        2: 2519575, 
+        3: 3215422, 
+        4: 3896843
+      };
+      
+      // 가구수에 따른 최저생계비 적용 (5인 이상일 경우 계산상 4인 기준으로 차감)
+      const minCost = costs[Math.min(familySize, 4)];
+      
+      // 월 변제금 계산 (본인의 월급 - 적용 최저생계비)
+      const available = income - minCost;
+      
+      // 월 변제금이 20만원 이상인지 판단
+      const isTypeA = available >= 200000;
+      
+      // 예상 총 변제금 (월 변제금 * 36개월) - 0원 미만이면 0원으로 처리
+      const totalRepayment = available > 0 ? available * 36 : 0;
+      
+      let resHtml = `<h3 style="margin-top:0; color:#004080;">📊 ${name}(${phone}) 님의 진단 결과</h3>`;
+      
+      if (isTypeA) {
+        resHtml += "<b style='font-size:16px;'>개인회생 : 가능성 높음<br>개인파산 : 대상 아님<br></b><br>";
+        resHtml += `개인회생 인가 시 예상 변제금 : 총 <b>${totalRepayment.toLocaleString()}</b>원<br>`;
+        resHtml += `월 변제금 : <b>${available.toLocaleString()}</b>원 (36개월)<br>`;
+      } else {
+        resHtml += "<b style='font-size:16px;'>개인회생 : 검토 필요 (월 가용소득 부족)<br>개인파산 : 심층 검토 필요<br><br>";
+      }
+      
+      // 노란색 주의사항 박스 렌더링
+      resHtml += `<div class="warning-box">`;
+      resHtml += `<div class="warning-title">⚠️ 주의 및 참고사항</div>`;
+            
+      // 총 변제금이 청산가치(재산)보다 작은 경우
+      if (isTypeA && totalRepayment < assets) {
+        resHtml += `<div class="warning-item">※ 변제금이 청산가치에 비해 적어 구체적인 방향 설정 필요함</div>`;
+      }
+
+      // 주식/도박 빚 체크 여부
+      if (hasGambling) {
+        resHtml += `<div class="warning-item">※ 주식, 도박 등으로 발생한 채무는 원칙적으로 개인회생, 파산 어려움(개별 상담 필수)</div>`;
+      }
+
+      // 부양가족 5인 이상인 경우 경고문구 추가
+      if (familySize >= 5) {
+        resHtml += `<div class="warning-item">※ 부양가족이 5인 이상이므로 구체적인 방향 설정 필요함.</div>`;
+      }
+      
+      // 하단 고정 문구
+      resHtml += `<div class="warning-footer">
+        [위 결과화면은 일반적인 법률 정보를 바탕으로 도출된 것이며 개별 사안에 대한 구체적인 법률자문을 대체하지 않습니다. 
+        청산가치 등 여러 사정에 따라 달라질 수 있으므로 상담을 통해 정확한 방향 설정이 필요합니다.]
+      </div>`;
+      resHtml += `</div>`;
+      
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = resHtml;
+      resultDiv.style.display = 'block';
+      resultDiv.scrollIntoView({ behavior: 'smooth' });
+
+      // TODO: API 연동 지점 - 진단 입력값/결과 저장 (현재는 localStorage에만 기록)
+      saveDiagnosis({ name, phone, assets, income, dependents: dep, available, totalRepayment, isTypeA });
+    }
+  </script>
+</body>
+</html>
